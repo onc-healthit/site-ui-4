@@ -2,14 +2,19 @@
 import https from 'https'
 import axios from 'axios'
 import { GENERIC_ERROR_MESSAGE } from '@/constants/errorConstants'
+import { getScenarioFiles, GITHUB_LOAD_ERROR_MESSAGE, ScenarioOption } from './criteriaOptions'
 
-// Get Scenario file options
-export async function getScenarioOptions(criteriaUrl: string) {
-  const res = await fetch(criteriaUrl)
-  if (!res.ok) {
-    throw new Error('Failed to fetch data')
+// Get Scenario file options. Returns an error message instead of throwing,
+// because an error thrown from a server action is not caught by the form.
+export async function getScenarioOptions(
+  criteriaUrl: string
+): Promise<{ scenarios: ScenarioOption[]; error?: string }> {
+  try {
+    return { scenarios: await getScenarioFiles(criteriaUrl) }
+  } catch (error) {
+    console.error('Failed to load C-CDA scenario files:', error)
+    return { scenarios: [], error: GITHUB_LOAD_ERROR_MESSAGE }
   }
-  return res.json()
 }
 
 // Get token from keycloak
