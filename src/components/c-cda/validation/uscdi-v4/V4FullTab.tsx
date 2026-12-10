@@ -1,14 +1,7 @@
 import { Container } from '@mui/material'
 import V4ValidatorForm from '../ValidatorForm'
 import { postToValidatorV4 } from '../actions'
-
-const getCriteriaOptions = async (githubUrl: string) => {
-  const res = await fetch(githubUrl, { next: { revalidate: 3600 } })
-  if (!res.ok) {
-    throw new Error('Failed to fetch data')
-  }
-  return res.json()
-}
+import { getCriteriaOptions } from '../criteriaOptions'
 
 export default async function V4FullTab() {
   const senderGitHubUrl = process.env.NEXT_PUBLIC_CCDA_VALIDATOR_CURES_USCDIV4_SENDER_URL || ''
