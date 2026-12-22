@@ -17,7 +17,6 @@ import TestCard from '../hisp/TestCard'
 import testCases from '../../../assets/SMTPTestCases'
 import { ProfileContext } from '../hisp/context'
 import eventTrack from '@/services/analytics'
-import { ReadOnly, RetiredCriterionNotice } from './RetiredCriterion'
 
 const H1Component = () => {
   const [option, setOption] = useState('')
@@ -67,9 +66,8 @@ const H1Component = () => {
   const showTestCard = option === 'deliveryNotifications'
 
   return (
-    <Container sx={{ pt: 4 }}>
-      <RetiredCriterionNotice criterion="(h)(1)" />
-      <Box sx={{ display: 'flex', width: '100%', pb: 4, gap: 4 }}>
+    <Container>
+      <Box sx={{ display: 'flex', width: '100%', py: 4, gap: 4 }}>
         {/* Left-side UI (Sub-Criteria Selection) */}
         <Box
           sx={{
@@ -112,9 +110,7 @@ const H1Component = () => {
               </Box>
             </CardContent>
           </Card>
-          <ReadOnly>
-            <Profile />
-          </ReadOnly>
+          <Profile />
         </Box>
         {/* Right-side Content (Test Cards) */}
         <Box width={'60%'}>
@@ -129,23 +125,20 @@ const H1Component = () => {
               <p>Waiting for sub criteria to be selected...</p>
             </Box>
           )}
-          {showTestCard && (
-            <ReadOnly>
-              {selectedTestCases().map((test) => (
-                <Box key={`test-${test.id}`} sx={{ mb: 2 }}>
-                  <TestCard
-                    test={test}
-                    hostname={hostname}
-                    email={email}
-                    username={username}
-                    password={password}
-                    tlsRequired={tls}
-                    receive={false}
-                  />
-                </Box>
-              ))}
-            </ReadOnly>
-          )}
+          {showTestCard &&
+            selectedTestCases().map((test) => (
+              <Box key={`test-${test.id}`} sx={{ mb: 2 }}>
+                <TestCard
+                  test={test}
+                  hostname={hostname}
+                  email={email}
+                  username={username}
+                  password={password}
+                  tlsRequired={tls}
+                  receive={false}
+                />
+              </Box>
+            ))}
         </Box>
       </Box>
     </Container>

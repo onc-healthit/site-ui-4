@@ -20,7 +20,6 @@ import xdrTestCases from '../../../assets/XDRTestCases'
 import { ProfileContext } from '../hisp/context'
 import DownloadXDRCert from '../shared/DownloadXDRCert'
 import eventTrack from '@/services/analytics'
-import { ReadOnly, RetiredCriterionNotice } from './RetiredCriterion'
 
 interface TestCase {
   id: number
@@ -318,9 +317,8 @@ const H2Component = () => {
       : []
 
   return (
-    <Container sx={{ pt: 4 }}>
-      <RetiredCriterionNotice criterion="(h)(2)" />
-      <Box sx={{ display: 'flex', width: '100%', pb: 4, gap: 4 }}>
+    <Container>
+      <Box sx={{ display: 'flex', width: '100%', py: 4, gap: 4 }}>
         {/* Left-side UI (Category and Subcategory Selection) */}
         <Box
           sx={{
@@ -384,11 +382,7 @@ const H2Component = () => {
           </Card>
           {/* Conditional display of Profile or DownloadXDRCert */}
           {isXDR && <DownloadXDRCert />}
-          {!isXDR && (
-            <ReadOnly>
-              <Profile />
-            </ReadOnly>
-          )}
+          {!isXDR && <Profile />}
         </Box>
         {/* Right-side Content (Test Cards) */}
         <Box width={'60%'}>
@@ -403,37 +397,35 @@ const H2Component = () => {
               <p>Waiting for sub criteria to be selected...</p>
             </Box>
           )}
-          {showTestCard && (
-            <ReadOnly>
-              {selectedTestCases.map((test: TestCase) => (
-                <Box key={`test-${test.id}`} sx={{ mb: 2 }}>
-                  <TestCard
-                    test={{
-                      ...test,
-                      criteria: Array.isArray(test.criteria) ? test.criteria.join(', ') : test.criteria,
-                    }}
-                    hostname={hostname}
-                    email={email}
-                    username={username}
-                    password={password}
-                    tlsRequired={tls}
-                    receive={selectedOption?.receive || false}
-                  />
-                </Box>
-              ))}
-              {selectedXDRTestCases.map((test: XDRTestCase) => (
-                <Box key={`xdrtest-${test.id}`} sx={{ mb: 2 }}>
-                  <XDRTestCard
-                    test={{
-                      ...test,
-                      criteria: Array.isArray(test.criteria) ? test.criteria.join(', ') : test.criteria,
-                    }}
-                    receive={selectedOption?.receive || false}
-                  />
-                </Box>
-              ))}
-            </ReadOnly>
-          )}
+          {showTestCard &&
+            selectedTestCases.map((test: TestCase) => (
+              <Box key={`test-${test.id}`} sx={{ mb: 2 }}>
+                <TestCard
+                  test={{
+                    ...test,
+                    criteria: Array.isArray(test.criteria) ? test.criteria.join(', ') : test.criteria,
+                  }}
+                  hostname={hostname}
+                  email={email}
+                  username={username}
+                  password={password}
+                  tlsRequired={tls}
+                  receive={selectedOption?.receive || false}
+                />
+              </Box>
+            ))}
+          {showTestCard &&
+            selectedXDRTestCases.map((test: XDRTestCase) => (
+              <Box key={`xdrtest-${test.id}`} sx={{ mb: 2 }}>
+                <XDRTestCard
+                  test={{
+                    ...test,
+                    criteria: Array.isArray(test.criteria) ? test.criteria.join(', ') : test.criteria,
+                  }}
+                  receive={selectedOption?.receive || false}
+                />
+              </Box>
+            ))}
         </Box>
       </Box>
     </Container>

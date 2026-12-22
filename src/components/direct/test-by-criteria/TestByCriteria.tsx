@@ -8,26 +8,16 @@ import Link from 'next/link'
 import styles from '@shared/styles.module.css'
 import TabsComponent, { TabInputs } from '@/components/shared/TabsComponent'
 import ProfileProvider from '../hisp/provider'
-import { Box } from '@mui/material'
 export interface criteriaProps {
   selectedTab: string
 }
 
-// Label for a criterion removed by HTI-5; the tab itself is disabled
-const retiredTabLabel = (name: string) => (
-  <Box component="span">
-    {name}
-    <Box component="span" sx={{ display: 'block', fontSize: '0.7rem' }}>
-      Not for certification
-    </Box>
-  </Box>
-)
-
 const TestByCriteria = ({ selectedTab }: criteriaProps) => {
   const criteriaTabs: TabInputs[] = [
     { tabName: 'B1', tabIndex: 0, tabPanel: <B1Component /> },
-    { tabName: 'H1', tabLabel: retiredTabLabel('H1'), disabled: true, tabIndex: 1, tabPanel: <H1Component /> },
-    { tabName: 'H2', tabLabel: retiredTabLabel('H2'), disabled: true, tabIndex: 2, tabPanel: <H2Component /> },
+    // H1 and H2 are disabled: HTI-5 removes (h)(1) and (h)(2) from certification on Dec. 28, 2026
+    { tabName: 'H1', disabled: true, tabIndex: 1, tabPanel: <H1Component /> },
+    { tabName: 'H2', disabled: true, tabIndex: 2, tabPanel: <H2Component /> },
   ]
 
   return (
