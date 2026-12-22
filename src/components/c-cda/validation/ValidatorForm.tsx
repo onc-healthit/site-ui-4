@@ -7,7 +7,6 @@ import {
   Divider,
   FormControl,
   FormControlLabel,
-  FormHelperText,
   FormLabel,
   InputLabel,
   MenuItem,
@@ -17,7 +16,7 @@ import {
   SelectChangeEvent,
   Typography,
 } from '@mui/material'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import ValidationComponent from './results/ValidationResultsComponent'
 import _ from 'lodash'
 import { getScenarioOptions } from './actions'
@@ -26,8 +25,8 @@ import Link from 'next/link'
 import { useFormState } from 'react-dom'
 
 interface ValidatorFormProps {
-  senderCriteriaOptions: Criteria[]
-  receiverCriteriaOptions: Criteria[]
+  senderCriteriaOptions: []
+  receiverCriteriaOptions: []
   // Note: GitHub doesn't have obvious native support for a specific path within a repo to download.
   // So, for now, with the mono repo update, We get everything, making this prop end up essentially static.
   // TODO: Analyze if there is a workaround, or if GitHub does actually support a specific path?
@@ -67,10 +66,6 @@ export default function ValidatorForm({
   const [estimatedValidationTime, setEstimatedValidationTime] = useState(5)
   const [fileName, setFileName] = useState('')
   const [hideScenario, setHideScenario] = useState(false)
-  const [scenarioLoading, setScenarioLoading] = useState(false)
-  const [scenarioLoadError, setScenarioLoadError] = useState('')
-  // Name of the criterion whose scenario files were requested last, used to drop out-of-order responses
-  const latestCriteriaRequest = useRef('')
   useEffect(() => {
     if (_.isEqual(system, 'Sender')) {
       setCriteriaOptions(senderCriteriaOptions)
@@ -96,44 +91,14 @@ export default function ValidatorForm({
   }, [criteriaOption, hideScenario, receiverCriteriaOptions, scenarioOption, senderCriteriaOptions, system])
 
   const handleCriteriaChange = (e: SelectChangeEvent) => {
-    const selectedName = e.target.value
-    setCriteriaOption(selectedName)
-    // Clear the previous criterion's scenario so a stale value can't be submitted
-    setScenarioOption('')
-    setScenarioOptions([])
-    setDownloadScenario('')
-    setDisableDownloadScenario(true)
-    setDisableValidate(true)
-    setScenarioLoadError('')
-
-    const isIGCriteria = _.isEqual(selectedName, 'C-CDA_IG_Only') || _.isEqual(selectedName, 'C-CDA_IG_Plus_Vocab')
-    if (isIGCriteria) {
-      // IG criteria have no scenario file, so there is nothing to load
-      return
+    setCriteriaOption(e.target.value)
+    const selectedCriteria = criteriaOptions.filter((c) => _.isEqual(c.name, e.target.value))
+    getScenarioOptions(selectedCriteria[0].url).then((data) => {
+      setScenarioOptions(data)
+    })
+    if (!(_.isEqual(e.target.value, 'C-CDA_IG_Only') || _.isEqual(e.target.value, 'C-CDA_IG_Plus_Vocab'))) {
+      setHideScenario(false)
     }
-    setHideScenario(false)
-
-    const selectedCriteria = criteriaOptions.find((c) => _.isEqual(c.name, selectedName))
-    if (!selectedCriteria) {
-      return
-    }
-    latestCriteriaRequest.current = selectedName
-    setScenarioLoading(true)
-    getScenarioOptions(selectedCriteria.url)
-      .then((result) => {
-        // Ignore a slow response for a criterion the user has already changed away from
-        if (latestCriteriaRequest.current !== selectedName) return
-        setScenarioOptions(result.scenarios)
-        setScenarioLoadError(result.error ?? '')
-      })
-      .catch((error) => {
-        if (latestCriteriaRequest.current !== selectedName) return
-        console.error('Failed to load scenario files:', error)
-        setScenarioLoadError('The scenario files could not be loaded at this time. Please try again later.')
-      })
-      .finally(() => {
-        if (latestCriteriaRequest.current === selectedName) setScenarioLoading(false)
-      })
   }
 
   const handleScenarioChange = (e: SelectChangeEvent) => {
@@ -147,12 +112,6 @@ export default function ValidatorForm({
     setSystem(e.target.value)
     setCriteriaOption('')
     setScenarioOption('')
-    setScenarioOptions([])
-    setDownloadScenario('')
-    setDisableDownloadScenario(true)
-    setScenarioLoadError('')
-    setScenarioLoading(false)
-    latestCriteriaRequest.current = ''
     setHideScenario(false)
     setDisableValidate(true)
   }
@@ -208,20 +167,14 @@ export default function ValidatorForm({
                   </MenuItem>
                 ))}
               </Select>
-              {!_.isEmpty(system) &&
-                _.isEmpty(_.isEqual(system, 'Sender') ? senderCriteriaOptions : receiverCriteriaOptions) && (
-                  <FormHelperText error>
-                    The validation criteria could not be loaded at this time. Please try again later.
-                  </FormHelperText>
-                )}
             </FormControl>
           </Box>
 
           {/* Scenario Selection */}
           {!hideScenario && (
             <Box sx={{ pt: 3 }}>
-              <FormControl fullWidth error={!_.isEmpty(scenarioLoadError)} disabled={scenarioLoading}>
-                <InputLabel id="full-scenario-input-label">Select scenario file</InputLabel>
+              <FormControl fullWidth>
+                <InputLabel id="full-criteria-input-label">Select scenario file</InputLabel>
                 <Select
                   id="full-scenario-select"
                   label="Select scenario file"
@@ -236,8 +189,6 @@ export default function ValidatorForm({
                     </MenuItem>
                   ))}
                 </Select>
-                {scenarioLoading && <FormHelperText>Loading scenario files...</FormHelperText>}
-                {!scenarioLoading && scenarioLoadError && <FormHelperText>{scenarioLoadError}</FormHelperText>}
               </FormControl>
             </Box>
           )}

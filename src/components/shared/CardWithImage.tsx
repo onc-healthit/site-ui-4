@@ -2,7 +2,7 @@ import * as React from 'react'
 import Card from '@mui/material/Card'
 import CardMedia from '@mui/material/CardMedia'
 import Typography from '@mui/material/Typography'
-import { Box, CardActionArea } from '@mui/material'
+import { Box, CardActionArea, Chip } from '@mui/material'
 import Image from 'next/image'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import Link from 'next/link'
@@ -17,6 +17,7 @@ export interface CriteriaCardProps {
   maxWidth: number
   imageWidth: string
   buttonTitle?: string // optional as has default
+  notForCertification?: boolean // grays the card out and adds a "Not for certification" label
 }
 
 const CriteriaCard = ({
@@ -29,6 +30,7 @@ const CriteriaCard = ({
   maxWidth,
   imageWidth,
   buttonTitle,
+  notForCertification = false,
 }: CriteriaCardProps) => {
   const isExternalLink: boolean = pathname.startsWith('http')
   const defaultButtonTitle: string = buttonTitle ?? 'GO'
@@ -55,13 +57,14 @@ const CriteriaCard = ({
           }}
           id="criteria"
         >
+          {/* Grayed out: lighter text and a grayscale image; the link still opens the read-only page */}
           <Link
             href={pathname}
             target={isExternalLink ? '_blank' : undefined}
             rel={isExternalLink ? 'noopener noreferrer' : undefined}
             style={{ color: 'black', textDecoration: 'none' }}
           >
-            <Box>
+            <Box sx={notForCertification ? { opacity: 0.6, filter: 'grayscale(1)' } : undefined}>
               <CardMedia title={title}>
                 <Image style={{ width: imageWidth, height: 'auto' }} src={cardImage} alt={title} />
               </CardMedia>
@@ -72,6 +75,9 @@ const CriteriaCard = ({
                 <Typography variant="body2" color="default">
                   {cardSubheader}
                 </Typography>
+                {notForCertification && (
+                  <Chip label="Not for certification" size="small" variant="outlined" sx={{ mt: 1 }} />
+                )}
                 <Typography variant="body1" color="default" sx={{ paddingTop: 2 }}>
                   {description}
                 </Typography>

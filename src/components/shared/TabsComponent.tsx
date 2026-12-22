@@ -6,7 +6,8 @@ import * as React from 'react'
 import { useEffect } from 'react'
 
 export type TabInputs = {
-  tabName: string
+  tabName: string // also matched against the URL slug to pick the tab
+  tabLabel?: React.ReactNode // shown instead of tabName when set
   tabIndex: number
   tabPanel: React.ReactNode
 }
@@ -69,7 +70,7 @@ const TabsComponent = ({ selectedTab, tabs, variant }: TabsProps) => {
             }}
           >
             {tabs.map((tab) => (
-              <Tab label={tab.tabName} key={tab.tabIndex} />
+              <Tab label={tab.tabLabel ?? tab.tabName} key={tab.tabIndex} />
             ))}
           </Tabs>
         </Container>
