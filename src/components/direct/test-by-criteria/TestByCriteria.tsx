@@ -13,9 +13,9 @@ export interface criteriaProps {
   selectedTab: string
 }
 
-// Label for a criterion removed by HTI-5: grayed out and marked not for certification
+// Label for a criterion removed by HTI-5; the tab itself is disabled
 const retiredTabLabel = (name: string) => (
-  <Box component="span" sx={{ opacity: 0.6 }}>
+  <Box component="span">
     {name}
     <Box component="span" sx={{ display: 'block', fontSize: '0.7rem' }}>
       Not for certification
@@ -26,8 +26,8 @@ const retiredTabLabel = (name: string) => (
 const TestByCriteria = ({ selectedTab }: criteriaProps) => {
   const criteriaTabs: TabInputs[] = [
     { tabName: 'B1', tabIndex: 0, tabPanel: <B1Component /> },
-    { tabName: 'H1', tabLabel: retiredTabLabel('H1'), tabIndex: 1, tabPanel: <H1Component /> },
-    { tabName: 'H2', tabLabel: retiredTabLabel('H2'), tabIndex: 2, tabPanel: <H2Component /> },
+    { tabName: 'H1', tabLabel: retiredTabLabel('H1'), disabled: true, tabIndex: 1, tabPanel: <H1Component /> },
+    { tabName: 'H2', tabLabel: retiredTabLabel('H2'), disabled: true, tabIndex: 2, tabPanel: <H2Component /> },
   ]
 
   return (

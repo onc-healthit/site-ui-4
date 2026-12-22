@@ -114,7 +114,7 @@ const DirectHome = () => {
             pathname={'/direct/testbycriteria/H1'}
             maxWidth={cardMaxWidth}
             imageWidth={cardImageWidth + 'px'}
-            buttonTitle={'VIEW H1 (READ-ONLY)'}
+            buttonTitle={'NOT AVAILABLE FOR TESTING'}
             notForCertification
           />
 
@@ -129,7 +129,7 @@ const DirectHome = () => {
             pathname={'/direct/testbycriteria/H2'}
             maxWidth={cardMaxWidth}
             imageWidth={cardImageWidth + 'px'}
-            buttonTitle={'VIEW H2 (READ-ONLY)'}
+            buttonTitle={'NOT AVAILABLE FOR TESTING'}
             notForCertification
           />
         </Box>
