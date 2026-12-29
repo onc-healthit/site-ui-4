@@ -114,7 +114,8 @@ const DirectHome = () => {
             pathname={'/direct/testbycriteria/H1'}
             maxWidth={cardMaxWidth}
             imageWidth={cardImageWidth + 'px'}
-            buttonTitle={'BEGIN H1 TESTING'}
+            buttonTitle={'NOT AVAILABLE FOR TESTING'}
+            notForCertification
           />
 
           <CriteriaCard
@@ -128,7 +129,8 @@ const DirectHome = () => {
             pathname={'/direct/testbycriteria/H2'}
             maxWidth={cardMaxWidth}
             imageWidth={cardImageWidth + 'px'}
-            buttonTitle={'BEGIN H2 TESTING'}
+            buttonTitle={'NOT AVAILABLE FOR TESTING'}
+            notForCertification
           />
         </Box>
         <Divider sx={{ p: 2, borderBottomWidth: 2 }} />

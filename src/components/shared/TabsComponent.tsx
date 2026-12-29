@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 
 export type TabInputs = {
   tabName: string
+  disabled?: boolean // shown but can't be selected, by click or by URL
   tabIndex: number
   tabPanel: React.ReactNode
 }
@@ -35,8 +36,8 @@ const TabsComponent = ({ selectedTab, tabs, variant }: TabsProps) => {
 
   useEffect(() => {
     if (selectedTab !== '') {
-      const selectedTabIndex = tabs.filter((c) => c.tabName === selectedTab)
-      setValue(selectedTabIndex[0].tabIndex)
+      const selectedTabIndex = tabs.filter((c) => c.tabName === selectedTab && !c.disabled)
+      if (selectedTabIndex.length > 0) setValue(selectedTabIndex[0].tabIndex)
     }
   }, [selectedTab, tabs])
 
@@ -69,7 +70,13 @@ const TabsComponent = ({ selectedTab, tabs, variant }: TabsProps) => {
             }}
           >
             {tabs.map((tab) => (
-              <Tab label={tab.tabName} key={tab.tabIndex} />
+              <Tab
+                label={tab.tabName}
+                key={tab.tabIndex}
+                disabled={tab.disabled}
+                // The default disabled color is dark, which can't be seen on the dark tab bar
+                sx={{ '&.Mui-disabled': { color: 'rgba(255, 255, 255, 0.5)' } }}
+              />
             ))}
           </Tabs>
         </Container>
